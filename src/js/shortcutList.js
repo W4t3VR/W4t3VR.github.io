@@ -15,7 +15,7 @@ let shortcuts;
 if (localStorage.getItem("shortcuts")) {
   shortcuts = JSON.parse(localStorage.getItem("shortcuts"));
 } else {
-  shortcuts = defaultShortcuts;
+  shortcuts = structuredClone(defaultShortcuts);
   saveShortcuts(shortcuts);
 }
 

@@ -6,7 +6,7 @@ if (isNaN(currentIndex) || currentIndex < 0) {
 const defaultThemes = [
   {
     "name": "theme 1",
-    "cover": "../src/images/covers/cover1.webp",
+    "cover": "src/images/covers/cover1.webp",
     "--text-color": "#f8a4cb",
     "--hover-color": "#d75f6d",
     "--accent-color": "#6e85a8",
@@ -15,7 +15,7 @@ const defaultThemes = [
   },
   {
     "name": "theme 2",
-    "cover": "../src/images/covers/cover2.webp",
+    "cover": "src/images/covers/cover2.webp",
     "--text-color": "#f0eae4",
     "--hover-color": "#d29a74",
     "--accent-color": "#2a6fa9",
@@ -24,7 +24,7 @@ const defaultThemes = [
   },
   {
     "name": "theme 3",
-    "cover": "../src/images/covers/cover3.webp",
+    "cover": "src/images/covers/cover3.webp",
     "--text-color": "#8991a2",
     "--hover-color": "#edfd9b",
     "--accent-color": "#adb8cb",
@@ -33,7 +33,7 @@ const defaultThemes = [
   },
   {
     "name": "theme 4",
-    "cover": "../src/images/covers/cover4.webp",
+    "cover": "src/images/covers/cover4.webp",
     "--text-color": "#fef5f4",
     "--hover-color": "#6786cd",
     "--accent-color": "#936d70",
@@ -42,7 +42,7 @@ const defaultThemes = [
   },
   {
     "name": "theme 5",
-    "cover": "../src/images/covers/cover5.webp",
+    "cover": "src/images/covers/cover5.webp",
     "--text-color": "#fafefd",
     "--hover-color": "#a862d2",
     "--accent-color": "#c6a2e7",
@@ -51,7 +51,7 @@ const defaultThemes = [
   },
   {
     "name": "theme 6",
-    "cover": "../src/images/covers/cover6.webp",
+    "cover": "src/images/covers/cover6.webp",
     "--text-color": "#f3ebf2",
     "--hover-color": "#d19570",
     "--accent-color": "#717adf",
@@ -77,35 +77,46 @@ const satSlider = document.getElementById("saturation");
 const lightSlider = document.getElementById("lightness");
 
 let themes;
-let themeIndex = currentIndex;
 
 // load themes from storage
 if (localStorage.getItem("themes")) {
   themes = JSON.parse(localStorage.getItem("themes"));
 } else {
-  themes = defaultThemes;
-  saveThemes(themes);
+  // Copy the defaults so editing a theme never changes them, and save directly:
+  // saveThemes() would copy the still-empty settings inputs into the theme.
+  themes = structuredClone(defaultThemes);
+  localStorage.setItem("themes", JSON.stringify(themes));
 }
 
+// A saved index can point past the end after themes are removed
+if (currentIndex >= themes.length) {
+  currentIndex = 0;
+}
+let themeIndex = currentIndex;
+
 //--- MAIN ---
-function preloadImages() {
-  for (let i = 0; i < themes.length; i++) {
-    const img = new Image();
-    img.src = themes[i].cover;
+const carouselImage = document.getElementById("carouselImage");
+const textBlock = document.getElementById("text");
+
+// Fetch only the cover the next click will show, not every cover
+function preloadNextImage() {
+  const next = themes[(currentIndex + 1) % themes.length];
+  if (next && next.cover) {
+    new Image().src = next.cover;
   }
 }
 
 function nextImage() {
   currentIndex = (currentIndex + 1) % themes.length;
   localStorage.setItem("currentIndex", currentIndex); // Update currentIndex in localStorage
-  const imageElement = document.getElementById("carouselImage");
-  imageElement.style.opacity = 0;
+  carouselImage.style.opacity = 0;
   themeIndex = currentIndex;
   updateColors(currentIndex);
 
   setTimeout(() => {
-    imageElement.src = themes[currentIndex].cover;
-    imageElement.style.opacity = 1;
+    carouselImage.src = themes[currentIndex].cover;
+    carouselImage.style.opacity = 1;
+    preloadNextImage();
   }, 200); // Match the transition duration in style.css
 }
 
@@ -122,29 +133,28 @@ function updateColors() {
 // Set colors with current index first
 updateColors(currentIndex);
 
-// Set the initial image
-document.getElementById("carouselImage").src = themes[currentIndex].cover;
+// Set the initial image; it starts at opacity 0 and fades in once loaded
+carouselImage.addEventListener("load", () => {
+  carouselImage.style.opacity = 1;
+});
+carouselImage.src = themes[currentIndex].cover;
 
 function syncImageHeight() {
-  const text = document.getElementById("text");
-  const img = document.getElementById("carouselImage");
-  img.style.height = text.offsetHeight + "px";
-  img.style.opacity = 1;
+  carouselImage.style.height = textBlock.offsetHeight + "px";
   reImg.style.height = reText.offsetHeight + "px";
 }
 
-window.addEventListener("load", syncImageHeight);
-window.addEventListener("resize", syncImageHeight);
+// Keep the cover as tall as the text block, and the settings preview image as
+// tall as its text. Runs only when their size actually changes.
+const sizeObserver = new ResizeObserver(syncImageHeight);
+sizeObserver.observe(textBlock);
+sizeObserver.observe(reText);
 
-// Image is opacity 0 and text is translated off screen by default
-// Add the loaded class to the image and text to animate them in
 window.onload = function () {
   document.getElementById("image").classList.add("loaded");
-  document.getElementById("text").classList.add("loaded");
-  document.getElementsByTagName("html")[0].classList.add("loaded");
-  syncImageHeight();
-  // Preload the remaining images
-  preloadImages();
+  textBlock.classList.add("loaded");
+  document.documentElement.classList.add("loaded");
+  preloadNextImage();
 };
 
 //--- SETTING ---
@@ -314,7 +324,7 @@ nextButn.addEventListener("click", () => {
 document.getElementById("add-theme").addEventListener("click", () => {
   const newTheme = {
     name: "New Theme",
-    cover: "../src/images/covers/new_cover.png",
+    cover: "src/images/covers/new_cover.png",
     "--text-color": "#ffffff",
     "--hover-color": "#aaaaaa",
     "--accent-color": "#888888",

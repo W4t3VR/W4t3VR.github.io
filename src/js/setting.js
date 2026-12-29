@@ -109,8 +109,8 @@ document.getElementById("reset").addEventListener("click", () => {
       panel.classList.remove("open");
       break;
     case "themes":
-      localStorage.removeItem("themes");
-      saveThemes(defaultThemes);
+      // Not saveThemes(): it would copy the settings inputs into the defaults
+      localStorage.setItem("themes", JSON.stringify(defaultThemes));
       loadThemes();
       panel.classList.remove("open");
       location.reload();

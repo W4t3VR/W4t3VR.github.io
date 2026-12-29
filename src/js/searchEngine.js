@@ -18,7 +18,7 @@ let engineIndex = 0;
 if (localStorage.getItem("searchEngines")) {
   searchEngines = JSON.parse(localStorage.getItem("searchEngines"));
 } else {
-  searchEngines = defaultSearchEngines;
+  searchEngines = structuredClone(defaultSearchEngines);
   saveSearchEngines(searchEngines);
 }
 

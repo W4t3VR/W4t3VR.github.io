@@ -23,9 +23,13 @@
     content: '';
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
+    width: 300px;
     height: 1px;
     background: linear-gradient(90deg, #fff, transparent);
+    /* Grow the tail with scaleX instead of width: animating width
+       recalculates page layout on every frame, scaling does not */
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: left center;
 	animation: tail var(--duration, 3s) ease-in-out infinite;
     animation-delay: var(--delay, 0s);
 }
@@ -45,13 +49,13 @@
 
 @keyframes tail{
 	0%{
-		width: 0;
+		transform: translateY(-50%) scaleX(0);
 	}
 	30%{
-		width: 300px;
+		transform: translateY(-50%) scaleX(1);
 	}
 	100%{
-		width: 0;
+		transform: translateY(-50%) scaleX(0);
 	}
 }
 
@@ -71,4 +75,10 @@
 @keyframes twinkle {
   0% { opacity: 0.2; transform: scale(0.8); }
   100% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star {
+    display: none;
+  }
 }

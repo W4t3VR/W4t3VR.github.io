@@ -123,7 +123,7 @@ if (localStorage.getItem("links")) {
   links = JSON.parse(localStorage.getItem("links"));
 } 
 else {
-  links = defaultLinks;
+  links = structuredClone(defaultLinks);
   saveLinks(links);
 }
 buildLinks(links);  
