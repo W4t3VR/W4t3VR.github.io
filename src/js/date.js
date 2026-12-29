@@ -17,7 +17,7 @@ function showTime() {
   const formattedDate = date.toLocaleString("en-GB", options);
   const [dayOfWeek, dateStr, time] = formattedDate.split(", ");
 
-  dateElement.innerHTML = `${dayOfWeek}, ${time} | ${dateStr}`;
+  dateElement.textContent = `${dayOfWeek}, ${time} | ${dateStr}`;
 }
 
 function showGreeting() {
@@ -38,13 +38,16 @@ function showGreeting() {
 
 // --- Typing Effect ---
 function typeWriter(el, text, speed = 50, delay = 200) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = text;
+    return;
+  }
   el.textContent = "";
   let i = 0;
   function type() {
     if (i < text.length) {
       el.textContent += text.charAt(i);
       i++;
-      syncImageHeight();
       setTimeout(type, speed);
     }
   }
@@ -55,4 +58,4 @@ showTime();
 setInterval(showTime, 1000);
 
 const greetingText = showGreeting();
-typeWriter(greetingElement, greetingText, 100, 200);
+typeWriter(greetingElement, greetingText, 30, 0);

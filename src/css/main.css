@@ -1,7 +1,8 @@
 @font-face {
   font-family: "SpaceMono Nerd Font";
   font-display: swap;
-  src: local("SpaceMono Nerd Font"), url(../fonts/SpaceMonoNF.woff2) format("woff2"), url(../fonts/SpaceMonoNF.woff) format("woff");
+  /* Subset of the Nerd Font: Latin, Vietnamese and the symbols the page uses (24 KB instead of 764 KB) */
+  src: local("SpaceMono Nerd Font"), url(../fonts/SpaceMonoNF-subset.woff2) format("woff2");
 }
 
 :root {
@@ -55,7 +56,7 @@ body {
 
 #text,
 #image {
-  animation: onload 1s;
+  animation: onload 0.4s ease-out;
 }
 
 #text {
@@ -170,13 +171,13 @@ ul {
 
 .page li {
   opacity: 0;
-  animation: fadeIn 1s ease forwards;
+  animation: fadeIn 0.3s ease forwards;
 }
 
-li:nth-child(1) { animation-delay: 0.8s; } 
-li:nth-child(2) { animation-delay: 1.0s; }
-li:nth-child(3) { animation-delay: 1.2s; }
-li:nth-child(4) { animation-delay: 1.4s; }
+li:nth-child(1) { animation-delay: 0.15s; }
+li:nth-child(2) { animation-delay: 0.2s; }
+li:nth-child(3) { animation-delay: 0.25s; }
+li:nth-child(4) { animation-delay: 0.3s; }
 
 ul.no-anim li {
   opacity: 1;
@@ -194,24 +195,21 @@ a:hover {
   color: var(--hover-color);
 }
 
-/* Animation */
+/* Animation (transform and opacity only: animating blur is expensive) */
 @keyframes onload {
   0% {
     transform: scale(0.1);
     opacity: 0;
-    filter: blur(10px);
   }
 
   50% {
     transform: scale(1.1);
     opacity: 0.5;
-    filter: blur(5px);
   }
 
   100% {
     transform: scale(1);
     opacity: 1;
-    filter: blur(0px);
   }
 }
 
@@ -223,6 +221,17 @@ a:hover {
 
 @media screen and (max-width: 1366px) {
   body {
-    font-size: 75%; 
+    font-size: 75%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .page li {
+    opacity: 1;
   }
 }

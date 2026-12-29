@@ -1,16 +1,40 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
     <title>Comet</title>
     <meta name="darkreader-lock" />
-    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" sizes="16x16" href="src/images/favicon/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="src/images/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="96x96" href="src/images/favicon/favicon-96x96.png">
-    <link rel="stylesheet" href="../src/css/setting.css">
-    <link rel="stylesheet" href="../src/css/main.css">
-    <link rel="stylesheet" href="../src/css/star.css">
+    <script>
+      // Apply the saved theme before the first paint and start fetching its
+      // cover right away, instead of waiting for theme.js. On a first visit
+      // nothing is saved yet and theme.js does this instead.
+      try {
+        const savedThemes = JSON.parse(localStorage.getItem("themes"));
+        const savedIndex = parseInt(localStorage.getItem("currentIndex")) || 0;
+        const theme = savedThemes && (savedThemes[savedIndex] || savedThemes[0]);
+        if (theme) {
+          for (const [key, value] of Object.entries(theme)) {
+            if (key.startsWith("--")) document.documentElement.style.setProperty(key, value);
+          }
+          if (theme.cover) {
+            const link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.href = theme.cover;
+            link.fetchPriority = "high";
+            document.head.appendChild(link);
+          }
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preload" href="src/fonts/SpaceMonoNF-subset.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="src/css/setting.css">
+    <link rel="stylesheet" href="src/css/main.css">
+    <link rel="stylesheet" href="src/css/star.css">
   </head>
   <body>
     <section id="night-sky"></section>
@@ -150,13 +174,19 @@
       </div>
     </div>
     <!-- Scripts -->
-    <script defer src="../src/js/background.js"></script>
-    <script defer src="../src/js/linkList.js"></script>
-    <script defer src="../src/js/date.js"></script>
-    <script defer src="../src/js/theme.js"></script>
-    <script defer src="../src/js/search.js"></script>
-    <script defer src="../src/js/setting.js"></script>  
-    <script defer src="../src/js/searchEngine.js"></script>
-    <script defer src="../src/js/shortcutList.js"></script>  
+    <script defer src="src/js/background.js"></script>
+    <script defer src="src/js/linkList.js"></script>
+    <script defer src="src/js/date.js"></script>
+    <script defer src="src/js/theme.js"></script>
+    <script defer src="src/js/search.js"></script>
+    <script defer src="src/js/setting.js"></script>  
+    <script defer src="src/js/searchEngine.js"></script>
+    <script defer src="src/js/shortcutList.js"></script>
+    <script>
+      // Cache the page so new tabs open instantly (see sw.js)
+      if ("serviceWorker" in navigator) {
+        addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+      }
+    </script>
   </body>
 </html>
